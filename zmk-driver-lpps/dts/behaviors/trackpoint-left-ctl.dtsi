@@ -20,6 +20,11 @@
         #input-processor-cells = <0>;
     };
 
+    /omit-if-no-ref/ zip_right_tp_gate: zip_right_tp_gate {
+        compatible = "zmk,input-processor-right-tp-gate";
+        #input-processor-cells = <0>;
+    };
+
     /omit-if-no-ref/ zip_typing_lockout: zip_typing_lockout {
         compatible = "zmk,input-processor-typing-lockout";
         #input-processor-cells = <1>;

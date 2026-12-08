@@ -76,7 +76,7 @@
             bindings = <
 &bt BT_SEL 0    &bt BT_SEL 1  &bt BT_SEL 2  &bt BT_SEL 3  &bt BT_SEL 4  &trans                          &bt BT_SEL 0  &bt BT_SEL 1  &bt BT_SEL 2  &bt BT_SEL 3  &bt BT_SEL 4  &trans
 &bt BT_CLR      &trans        &trans        &trans        &trans        &trans                          &trans        &trans        &trans        &trans        &trans        &trans
-&bt BT_CLR_ALL  &ps_calib     &trans        &trans        &trans        &trans  &kp NUMBER_3    &trans  &trans        &trans        &trans        &trans        &trans        &ps_calib
+&bt BT_CLR_ALL  &ps_calib     &trans        &trans        &trans        &trans  &kp NUMBER_3    &trans  &trans        &trans        &trans        &trans        &trans        &tp_left_ctl 5
                                                           &trans        &trans  &trans          &trans  &trans        &trans
                                                                                 &trans          &trans
             >;
@@ -97,9 +97,9 @@
 
         layer_5 {
             bindings = <
-&trans  &tp_left_ctl 1  &msc SCRL_LEFT  &kp UP_ARROW    &msc SCRL_RIGHT  &kp PAGE_UP                            &kp PAGE_UP    &msc SCRL_LEFT  &kp UP_ARROW    &msc SCRL_RIGHT  &tp_left_ctl 3  &tp_left_ctl 0
-&trans  &tp_left_ctl 2  &kp LEFT_ARROW  &kp DOWN_ARROW  &kp RIGHT_ARROW  &kp PAGE_DOWN                          &kp PAGE_DOWN  &kp LEFT_ARROW  &kp DOWN_ARROW  &kp RIGHT_ARROW  &tp_left_ctl 4  &trans
-&trans  &ps_calib       &trans          &trans          &trans           &trans         &kp NUMBER_5    &trans  &trans         &trans          &trans          &trans           &trans          &ps_calib
+&tp_left_ctl 6  &trans          &msc SCRL_LEFT  &kp UP_ARROW    &msc SCRL_RIGHT  &kp PAGE_UP                            &kp PAGE_UP    &msc SCRL_LEFT  &kp UP_ARROW    &msc SCRL_RIGHT  &tp_left_ctl 3  &tp_left_ctl 0
+&trans  &trans          &kp LEFT_ARROW  &kp DOWN_ARROW  &kp RIGHT_ARROW  &kp PAGE_DOWN                          &kp PAGE_DOWN  &kp LEFT_ARROW  &kp DOWN_ARROW  &kp RIGHT_ARROW  &tp_left_ctl 4  &trans
+&trans  &ps_calib       &trans          &trans          &trans           &trans         &kp NUMBER_5    &trans  &trans         &trans          &trans           &tp_left_ctl 2  &tp_left_ctl 1  &tp_left_ctl 5
                                                         &trans           &trans         &trans          &trans  &trans         &trans
                                                                                         &trans          &trans
             >;
