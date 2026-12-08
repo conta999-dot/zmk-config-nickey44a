@@ -236,7 +236,7 @@ layers:
   - {t: ▽, type: trans}
   - {t: ▽, type: trans}
   '5':
-  - {t: ▽, type: trans}
+  - '&tp_left_ctl 6'
   - {t: ▽, type: trans}
   - '&msc SCRL_LEFT'
   - UP ARROW
