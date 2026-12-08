@@ -2,7 +2,7 @@
  * SPDX-License-Identifier: MIT
  *
  * Central: drop left split TrackPoint input when disabled; push runtime N to left;
- * Layer-5 shortcuts via &tp_left_ctl (Q/A left N±, P/; right N±, @ toggle).
+ * Layer-5 via &tp_left_ctl: left (N−/N+/calib on ./ / =, @ toggle), right N on P/;.
  */
 
 #include <lpps.h>
@@ -31,6 +31,7 @@
 #define TP_CTL_LEFT_N_DOWN  2
 #define TP_CTL_RIGHT_N_UP   3
 #define TP_CTL_RIGHT_N_DOWN 4
+#define TP_CTL_LEFT_CALIB   5
 
 #define TP_N_MIN 1
 #define TP_N_MAX 127
@@ -52,6 +53,10 @@ static const char *const tpl_led_name = DEVICE_DT_NAME(DT_NODELABEL(tpl_led));
 
 #if DT_NODE_HAS_STATUS(DT_NODELABEL(lpps_set_accum), okay)
 static const char *const lpps_set_accum_name = DEVICE_DT_NAME(DT_NODELABEL(lpps_set_accum));
+#endif
+
+#if DT_NODE_HAS_STATUS(DT_NODELABEL(ps_calib), okay)
+static const char *const ps_calib_name = DEVICE_DT_NAME(DT_NODELABEL(ps_calib));
 #endif
 
 #if DT_NODE_EXISTS(DT_ALIAS(led_red))
@@ -215,6 +220,17 @@ int trackpoint_ctl_on_pressed(struct zmk_behavior_binding *binding,
         save_trackpoint_settings();
         apply_right_tp_accum_n();
         flash_led_brief(2);
+        return ZMK_BEHAVIOR_OPAQUE;
+    case TP_CTL_LEFT_CALIB:
+#if DT_NODE_HAS_STATUS(DT_NODELABEL(ps_calib), okay)
+        {
+            struct zmk_behavior_binding calib_binding = {
+                .behavior_dev = ps_calib_name,
+            };
+            (void)zmk_split_central_invoke_behavior(0, &calib_binding, event, true);
+            flash_led_brief(2);
+        }
+#endif
         return ZMK_BEHAVIOR_OPAQUE;
     default:
         return ZMK_BEHAVIOR_OPAQUE;

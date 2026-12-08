@@ -41,6 +41,9 @@ static int on_lpps_binding_released(struct zmk_behavior_binding *binding,
 static const struct behavior_driver_api lpps_driver_api = {
     .binding_pressed = on_lpps_binding_pressed,
     .binding_released = on_lpps_binding_released,
+#if IS_ENABLED(CONFIG_ZMK_SPLIT) && IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_PERIPHERAL)
+    .locality = BEHAVIOR_LOCALITY_EVENT_SOURCE,
+#endif
 };
 
 BEHAVIOR_DT_INST_DEFINE(
