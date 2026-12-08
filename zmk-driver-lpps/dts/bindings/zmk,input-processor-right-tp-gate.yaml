@@ -1,0 +1,5 @@
+description: Drop local (right half) TrackPoint relative events when disabled on central
+
+compatible: "zmk,input-processor-right-tp-gate"
+
+include: ip_zero_param.yaml

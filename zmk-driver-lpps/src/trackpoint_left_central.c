@@ -31,7 +31,8 @@
 #define TP_CTL_LEFT_N_DOWN  2
 #define TP_CTL_RIGHT_N_UP   3
 #define TP_CTL_RIGHT_N_DOWN 4
-#define TP_CTL_LEFT_CALIB   5
+#define TP_CTL_LEFT_CALIB     5
+#define TP_CTL_RIGHT_TOGGLE   6
 
 #define TP_N_MIN 1
 #define TP_N_MAX 127
@@ -41,6 +42,7 @@
 #if IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
 
 static bool left_tp_enabled = true;
+static bool right_tp_enabled = true;
 static int left_tp_accum_n = TP_LEFT_N_DEFAULT;
 static int right_tp_accum_n = TP_RIGHT_N_DEFAULT;
 
@@ -139,6 +141,7 @@ static void push_left_n_work_handler(struct k_work *work) {
 static int save_trackpoint_settings(void) {
 #if IS_ENABLED(CONFIG_SETTINGS)
     settings_save_one("trackpoint/left_en", &left_tp_enabled, sizeof(left_tp_enabled));
+    settings_save_one("trackpoint/right_en", &right_tp_enabled, sizeof(right_tp_enabled));
     settings_save_one("trackpoint/left_n", &left_tp_accum_n, sizeof(left_tp_accum_n));
     settings_save_one("trackpoint/right_n", &right_tp_accum_n, sizeof(right_tp_accum_n));
 #endif
@@ -176,6 +179,37 @@ static struct zmk_input_processor_driver_api left_tp_gate_api = {
                           CONFIG_KERNEL_INIT_PRIORITY_DEFAULT, &left_tp_gate_api);
 
 DT_INST_FOREACH_STATUS_OKAY(LEFT_TP_GATE_INST)
+
+#endif
+
+#undef DT_DRV_COMPAT
+#define DT_DRV_COMPAT zmk_input_processor_right_tp_gate
+
+#if DT_HAS_COMPAT_STATUS_OKAY(DT_DRV_COMPAT)
+
+static int right_tp_gate_handle_event(const struct device *dev, struct input_event *event,
+                                      uint32_t unused, uint32_t unused2,
+                                      struct zmk_input_processor_state *state) {
+    ARG_UNUSED(dev);
+    ARG_UNUSED(unused);
+    ARG_UNUSED(unused2);
+    ARG_UNUSED(state);
+
+    if (!right_tp_enabled && event->type == INPUT_EV_REL) {
+        return ZMK_INPUT_PROC_STOP;
+    }
+    return ZMK_INPUT_PROC_CONTINUE;
+}
+
+static struct zmk_input_processor_driver_api right_tp_gate_api = {
+    .handle_event = right_tp_gate_handle_event,
+};
+
+#define RIGHT_TP_GATE_INST(n)                                                                      \
+    DEVICE_DT_INST_DEFINE(n, NULL, NULL, NULL, NULL, POST_KERNEL,                                   \
+                          CONFIG_KERNEL_INIT_PRIORITY_DEFAULT, &right_tp_gate_api);
+
+DT_INST_FOREACH_STATUS_OKAY(RIGHT_TP_GATE_INST)
 
 #endif
 
@@ -232,6 +266,11 @@ int trackpoint_ctl_on_pressed(struct zmk_behavior_binding *binding,
         }
 #endif
         return ZMK_BEHAVIOR_OPAQUE;
+    case TP_CTL_RIGHT_TOGGLE:
+        right_tp_enabled = !right_tp_enabled;
+        save_trackpoint_settings();
+        flash_led_brief(right_tp_enabled ? 2 : 1);
+        return ZMK_BEHAVIOR_OPAQUE;
     default:
         return ZMK_BEHAVIOR_OPAQUE;
     }
@@ -244,6 +283,10 @@ static int trackpoint_left_settings_set(const char *name, size_t len, settings_r
     if (settings_name_steq(name, "left_en", NULL)) {
         if (len == sizeof(left_tp_enabled)) {
             read_cb(cb_arg, &left_tp_enabled, len);
+        }
+    } else if (settings_name_steq(name, "right_en", NULL)) {
+        if (len == sizeof(right_tp_enabled)) {
+            read_cb(cb_arg, &right_tp_enabled, len);
         }
     } else if (settings_name_steq(name, "left_n", NULL)) {
         if (len == sizeof(left_tp_accum_n)) {
